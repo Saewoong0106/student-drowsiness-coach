@@ -6,32 +6,33 @@
 
 ## 현재 구현 상태
 
-2026-11-11 로컬 코드 기준입니다. 각 기능의 검증 결과와 남은 시험은 아래 문서에서 확인하며, 개별 작업의 담당·진행 상태는 [GitHub Issues](https://github.com/Saewoong0106/student-drowsiness-coach/issues)에서 관리합니다. 병합 전 브랜치의 기능은 `main`에 아직 없을 수 있습니다.
+2026-12-02 `main` 브랜치 기준입니다. 각 기능의 검증 결과와 남은 시험은 아래 문서에서 확인하며, 개별 작업의 담당·진행 상태는 [전체 진행표 #13](https://github.com/Saewoong0106/student-drowsiness-coach/issues/13)과 [GitHub Issues](https://github.com/Saewoong0106/student-drowsiness-coach/issues)에서 관리합니다.
 
 | 기능 | 구현 상태 | 남은 확인 |
 |---|---|---|
-| 웹캠·영상 입력, 얼굴·눈 특징점 표시 | 시제품 구현 | 사용자별 촬영 환경 시험 |
-| 개인 눈 열림 보정, 지속 눈 감김 판정 | 시제품 구현 | 정답 구간과 비교한 정확도·오경보 평가 |
-| 알림음, 휴식·재개, 공부·휴식 시간 계산 | 시제품 구현 | 실제 소리·키 입력과 시간 오차 대조 |
-| SQLite 기록 저장·조회, JSON·CSV 내보내기 | 시제품 구현 | 현장 시나리오의 기록 누락·오차 평가 |
-| Mac·Windows 실행 파일 | 준비 | Windows 실제 카메라·소리·화면 시험 |
-| 고개 각도, 필기·가림 상황 구분 | 구현 예정 | 측정 모듈과 상태 판정 연결 |
-| 코칭 데이터셋, KoGPT2 미세 튜닝·응답 비교 | 구현 예정 | 데이터 제작·학습·저장·재로딩·평가 |
+| 웹캠·영상 입력, 얼굴·눈 특징점 표시 | 구현 완료 | 사용자·촬영 환경별 추가 시험 |
+| 개인 눈 열림 보정, 지속 눈 감김 판정 | 구현 완료 | 독립 영상 정답 구간 대비 F1·오경보율 실측 (`#11`) |
+| 상대 고개 각도 측정, 필기·옆얼굴·가림 구분 | 구현 완료 | 공개·책상 재현 영상 기준 고개 숙임 정확도·한계 평가 (`#2`, `#11`) |
+| 알림음, 휴식·재개, 공부·휴식 시간 계산 | 구현 완료 | 10분 실제 경과 시간 오차(초 단위) 기록 (`#23`) |
+| SQLite 기록 저장·조회, JSON·CSV 내보내기 | 구현 완료 | 장시간 실행 및 현장 시나리오 누락·오차 점검 (`#12`, `#23`) |
+| Python/Tkinter 기록 조회·코칭 생성 화면 | 구현 완료 | 카메라 중단·재연결 및 연속 시연 안정성 확인 (`#23`, `#25`) |
+| Mac·Windows 실행 파일 | 구현 완료 | Mac·Windows 기본 실행 확인 완료, 후속 정량 시험 진행 중 (`#23`, `#25`) |
+| 코칭 데이터셋 도구, KoGPT2 LoRA 학습·비교 | 구현·1차 학습 완료 | 전체 검수본 병합 2차 본 학습(`#8`), 2인 블라인드 평가·5회 연속 시연(`#12`) |
 
-실행 확인과 자동 검사 통과는 감지 정확도나 코칭 품질의 실측 결과와 구분합니다. [공부 세션 검증](docs/study-session-validation.md)과 [운영체제별 검증 범위](docs/cross-platform.md)를 참고하세요.
+실행 확인과 자동 검사 통과는 감지 정확도나 코칭 품질의 최종 실측 결과와 구분합니다. [공부 세션 검증](docs/study-session-validation.md), [기록 화면 안내](docs/records-ui.md), [운영체제별 검증 범위](docs/cross-platform.md)를 참고하세요.
 
 ## 개발 환경과 기술 구성
 
-| 구분 | 현재 사용 / 계획 |
+| 구분 | 현재 사용 |
 |---|---|
 | 실행 환경 | Python 3.11 64비트, Apple Silicon Mac / Windows 10·11 x86-64 대상 |
 | 영상 입력·얼굴 측정 | OpenCV, MediaPipe Face Landmarker, NumPy |
-| 화면·알림 | OpenCV 화면, Pillow 한글 표시, 운영체제별 알림음 |
+| 공부 화면·알림 | OpenCV 화면, Pillow 한글 표시, 운영체제별 비동기 알림음 |
 | 기록 저장 | Python 기본 SQLite, JSON·CSV 내보내기 |
-| LLM 학습·코칭 | KoGPT2, PyTorch, Transformers, PEFT의 LoRA 적용 계획 |
-| 결과 화면 확장 | Streamlit 검토 예정 |
+| 기록·코칭 화면 | Python 기본 Tkinter 데스크톱 창 (`records_app.py`, 별도 웹 서버 불필요) |
+| LLM 학습·코칭 | `skt/kogpt2-base-v2`, PyTorch(MPS/CPU), Transformers, PEFT LoRA 및 규칙 기반 대체 응답 |
 
-공통 실행 패키지는 [requirements.txt](requirements.txt), 기존 Mac 전체 설치 환경은 [requirements-macos.txt](requirements-macos.txt)에 기록합니다. 현재 설치 목록에는 LLM 학습 패키지가 포함되지 않으며, 학습 환경은 소규모 실험 후 별도로 확정합니다. Windows ARM과 Intel Mac은 별도 검증 대상입니다.
+공통 실행 패키지는 [requirements.txt](requirements.txt), 기존 Mac 전체 설치 환경은 [requirements-macos.txt](requirements-macos.txt)에 기록합니다. 카메라·기록 실행 목록에는 무거운 LLM 학습 패키지를 강제하지 않으며, 학습·추론 환경 호환성은 `scripts/check_training_env.py`로 별도 점검합니다. Windows ARM과 Intel Mac은 별도 검증 대상입니다.
 
 ## 초기 설정
 
@@ -79,16 +80,17 @@ $env:PYTHONUTF8 = "1"
 
 | 용도 | Mac | Windows |
 |---|---|---|
-| 공부 시작·눈 감김 알림·기록 | `공부_시작.command` | `start_study.bat` |
+| 공부 시작·눈/고개 감지·기록 | `공부_시작.command` | `start_study.bat` |
 | 얼굴·눈 위치만 확인 | `카메라_시작.command` | `start_camera.bat` |
-| 최근 기록 조회 | `최근_기록.command` | `recent_sessions.bat` |
+| 최근 기록 CLI 조회 | `최근_기록.command` | `recent_sessions.bat` |
+| 기록·코칭 데스크톱 창 | `.venv/bin/python records_app.py` | `start_records.bat` |
 
-실행 후 처음 10초 동안 눈을 자연스럽게 뜨고 정면을 봅니다. 보정이 끝나면 공부를 시작하고, 종료 후 최근 기록을 확인합니다. 조작 키는 카메라 창을 선택한 상태에서 누릅니다.
+실행 후 처음 10초 동안 눈을 자연스럽게 뜨고 정면을 봅니다. 보정이 끝나면 공부를 시작하고, 종료 후 최근 기록이나 기록·코칭 창을 확인합니다. 조작 키는 카메라 창을 선택한 상태에서 누릅니다.
 
 | 키 | 기능 |
 |---|---|
 | Space | 휴식 / 재개 |
-| C | 눈 열림 재보정 |
+| C | 눈 열림·정면 자세 재보정 |
 | M | 알림음 켜기 / 끄기 |
 | Q 또는 Esc | 기록 저장 후 종료 |
 
@@ -136,15 +138,15 @@ flowchart TD
 | 4. LLM 학습 | 통계·한국어 코칭 문장 쌍 제작, KoGPT2에 LoRA 우선 시험 | 실제 학습 로그, 모델 저장·재로딩, 기본 모델과 응답 비교 |
 | 5. 통합·시연 | 기록 조회·코칭 화면 연결, 실패 표시, 운영체제별 실행 검증 | 전체 흐름 반복 성공, 연속 실행 시험, 보고서·시연 영상 준비 |
 
-현재 1·2단계의 시제품과 운영체제별 실행 파일을 준비한 상태입니다. 다음에는 실제 환경 검증과 자세·가림 구분을 진행하고, 코칭 데이터 제작·소규모 학습은 담당자가 병행합니다. 상세 일정과 개별 작업은 [구현 계획](docs/implementation-plan.md), [초기 작업 목록](docs/backlog.md), GitHub Issues에서 관리합니다.
+현재 1~4단계의 핵심 코드 연결(상대 고개 각도·가림 측정, 기록·코칭 화면, 코칭 데이터 검증·분할 도구, Apple Silicon MPS 기반 KoGPT2 LoRA 1차 학습·재로딩 검증)까지 `main`에 반영된 상태입니다. 남은 기간에는 독립 평가 영상 정량 측정(`#2`, `#11`), 전체 검수 데이터 확장 재학습(`#7`, `#8`), 블라인드 비교 평가 및 연속 실행·시연 준비(`#12`, `#23`)를 진행합니다. 상세 일정과 개별 작업은 [구현 계획](docs/implementation-plan.md), [초기 작업 목록](docs/backlog.md), [전체 진행표 #13](https://github.com/Saewoong0106/student-drowsiness-coach/issues/13)에서 관리합니다.
 
 ### 감지와 코칭의 출발 기준
 
-- **눈 감김:** 보정한 눈 열림의 65% 미만이 2초 지속되면 의심 이벤트와 알림을 생성합니다. 75% 이상이 1초 유지되면 회복 처리합니다. 현재 코드의 초기 설정입니다.
-- **고개 숙임:** 기준 자세보다 아래로 20도 이상 숙인 상태가 3초 지속되면 자세 이벤트로 기록하는 것을 목표로 합니다. 아직 구현 전입니다.
-- **측정 불가:** 얼굴 미검출이나 입력 공백은 눈 감김으로 세지 않습니다. 손 가림·안경 반사·역광은 추가 검증이 필요합니다.
-- **코칭 데이터:** 8가지 상황의 가상 통계와 검토된 코칭 문장 약 800쌍을 목표로 합니다. 학습·검증·시험은 640·80·80건을 목표로 하되, 표현이나 수치만 바꾼 같은 원형 사례는 같은 그룹에 둡니다.
-- **모델 비교:** 기본 KoGPT2, 실제 미세 튜닝 모델, 규칙 안내에 동일한 시험 입력을 적용합니다. 공개 영상은 감지 개발·평가용이며, LLM 학습에는 별도의 통계·문장 쌍을 사용합니다.
+- **눈 감김:** 보정한 눈 열림의 65% 미만이 2초 지속되면 의심 이벤트와 알림을 생성합니다. 75% 이상이 1초 유지되면 회복 처리하며, 필기 등 고개 숙임 시 하방 시선으로 인한 눈 열림 감소를 보정합니다.
+- **고개 숙임:** 10초 정면 보정 기준 아래로 20도 이상 숙인 상태가 3초 지속되면 자세 이벤트로 기록하며, 15도 미만으로 1초 유지되면 회복 처리합니다.
+- **측정 불가:** 얼굴 미검출, 심한 옆얼굴·가림, 입력 공백(> 0.5초)은 눈 감김이나 고개 숙임으로 세지 않고 미측정 시간으로 분리합니다. 안경 반사·역광 등 현장 조건은 평가 시 별도 기록합니다.
+- **코칭 데이터:** 8가지 공부 상황과 짧은 시연 시나리오에 대해 사람이 검토한 통계·한국어 코칭 문장 쌍을 구축하며, 표현이나 수치만 바꾼 원형 사례는 같은 `group_id`로 묶어 분할 누수를 차단합니다.
+- **모델 비교:** 기본 `skt/kogpt2-base-v2`, LoRA 미세 튜닝 모델, 규칙 안내에 동일한 독립 시험 입력을 적용하고 수치 검증 실패 시 규칙 기반 대체 응답(`is_fallback=True`)으로 복구하되 모델 성공률과는 분리해 집계합니다.
 
 임계값과 데이터 수량은 개발 시작안이며 검증 후 확정합니다. 최종 시험 전에 설정과 데이터 분할을 고정합니다. 학습·출력 검증의 상세 기준은 [구현 계획](docs/implementation-plan.md)을 따릅니다.
 
@@ -166,14 +168,13 @@ PC에서 기본 기능을 검증한 뒤 라즈베리파이 등 별도 보드 이
 
 ## 팀 역할과 협업
 
-발표자료의 역할 분담안입니다. 실제 담당은 팀에서 확인하고 각 이슈의 Assignee로 관리합니다.
+최신 역할·기여 기록과 잔여 작업 배분은 [전체 진행표 #13](https://github.com/Saewoong0106/student-drowsiness-coach/issues/13)과 각 이슈의 Assignee를 기준으로 관리합니다.
 
 | 담당 | 책임 범위 |
 |---|---|
-| 김수현 | 프로젝트 총괄, 일정·시연 운영, SQLite 기록 저장과 화면 |
-| 김수연 | 공개 영상 준비, 얼굴 특징점, 눈 열림·고개 각도 보정, 정답 구간 표기 |
-| 김건효 | 코칭 데이터 제작, KoGPT2 미세 튜닝, 모델 전후 품질 비교 |
-| 강세웅 | 졸음·자세 판정, 알람, 모듈 연결, 통합 검증, 최종 병합 |
+| 강세웅 (`Saewoong0106`) | 실행·측정·판정·알림·저장 기반 구현, 고개 각도·가림 비전 연결(`#22`), 코칭 데이터·KoGPT2 LoRA 학습·평가 파이프라인(`#7`, `#8`, `#21`), 통합 병합 |
+| 김수현 (`nisuhyo`) | Python/Tkinter 기록·코칭 화면 연결 및 Windows 실기기·시간 검증(`#23`, `#25`), 코칭 데이터 검수·블라인드 평가, 최종 보고·시연 취합(`#12`) |
+| 김수연 (`suyeongim320`) | 공개 영상 확보·참가자 분할·정답 구간 표기(`#2`), 독립 영상 감지 성능 평가(`#11`), 코칭 데이터 검수·블라인드 평가(`#7`, `#12`) |
 
 이슈 작성 → 작업 브랜치 → 구현·검증 → PR → 리뷰·병합 순서로 진행합니다. 강세웅이 작성한 PR은 다른 팀원의 검토를 받습니다. 작업 시작·결과 공유와 병합 절차는 [협업 방법](CONTRIBUTING.md)을 따릅니다.
 
@@ -181,18 +182,25 @@ PC에서 기본 기능을 검증한 뒤 라즈베리파이 등 별도 보드 이
 
 | 경로 | 역할 |
 |---|---|
-| `study_session.py` | 공부 세션 실행, 카메라·영상 입력과 모듈 연결 |
+| `study_session.py` | 공부 세션 실행, 카메라·영상 입력과 실시간 감지·기록 연결 |
+| `records_app.py` | 세션 목록·검색·상세 조회·비동기 코칭 생성·내보내기 데스크톱 창 |
+| `session_report.py` | 저장 기록 CLI 조회, JSON·CSV 내보내기 |
 | `camera_preview.py` | 얼굴·눈 특징점 미리보기 |
-| `session_report.py` | 저장 기록 조회, JSON·CSV 내보내기 |
-| `study_coach/eyes.py` | 눈 열림 측정 |
-| `study_coach/session.py` | 보정, 시간·상태 판정, 세션 집계 |
-| `study_coach/alarm.py` | 운영체제별 알림음 |
-| `study_coach/storage.py` | SQLite 저장·조회 |
-| `study_coach/view.py` | 카메라 화면·상태 표시 |
-| `scripts/download_model.py` | 공식 얼굴 특징점 모델 다운로드 |
-| `tests/`, `docs/` | 자동 검사, 사용·설계·검증 문서 |
-
-`src/study_coach/` 등 초기 계획의 폴더는 향후 정리안이며 현재 실행 경로는 위 표를 기준으로 합니다. 고개 측정·코칭 모듈은 연결 규칙을 확인한 뒤 추가합니다.
+| `study_coach/contracts.py` | 측정·이벤트·세션 요약·코칭 결과 공통 계약과 검증 |
+| `study_coach/eyes.py` | 눈 열림(EAR) 및 상대 고개 각도·옆얼굴·가림 비전 측정 |
+| `study_coach/session.py` | 개인 보정, 눈 감김·고개 숙임 시간 상태 판정, 세션 집계 |
+| `study_coach/alarm.py` | 운영체제별 비동기 알림음 |
+| `study_coach/storage.py` | SQLite 세션·이벤트·코칭 저장 및 조회 |
+| `study_coach/view.py` | 카메라 화면·한글 상태 표시 |
+| `study_coach/records.py`, `records_view.py` | 기록 화면 상태 관리, 파일 잠금·오류 복구 및 Tkinter UI |
+| `study_coach/coaching.py` | KoGPT2 LoRA 추론, 수치 검증 및 규칙 기반 코칭·대체 응답 |
+| `study_coach/coaching_data.py` | 코칭 시나리오 생성·검증·병합, 그룹 분할, 블라인드·연속 시연 평가 |
+| `scripts/download_model.py` | 공식 얼굴 특징점 모델(`face_landmarker.task`) 다운로드 |
+| `scripts/check_training_env.py` | 학습 장치(MPS/CPU), 패키지 및 모듈 간 계약 호환성 점검 |
+| `scripts/coaching_dataset.py` | 코칭 JSONL 생성·검수 배분·교차 병합·그룹 단위 분할 CLI |
+| `scripts/train_coaching_lora.py` | `skt/kogpt2-base-v2` PEFT LoRA 미세 튜닝·저장·재로딩 검증 CLI |
+| `scripts/evaluate_coaching.py` | 기본·LoRA·규칙 코칭 정량 비교, 블라인드 시트 생성 및 연속 시연 검증 CLI |
+| `tests/`, `docs/` | 자동 회귀 검사, 사용·설계·검증 문서 |
 
 ## 데이터 관리
 
@@ -204,7 +212,8 @@ PC에서 기본 기능을 검증한 뒤 라즈베리파이 등 별도 보드 이
 |---|---|
 | [Mac·Windows 실행](docs/cross-platform.md) | 설치, 운영체제별 차이, 문제 해결과 검증 범위 |
 | [공부 세션 안내](docs/study-session.md) | 보정·알림·휴식, 기록 해석과 내보내기 |
-| [공부 세션 검증](docs/study-session-validation.md) | 시제품 확인 결과와 남은 수동 시험 |
+| [기록·코칭 화면 안내](docs/records-ui.md) | Tkinter 기록 조회, 비동기 코칭 생성·실패 복구와 검증 범위 |
+| [공부 세션 검증](docs/study-session-validation.md) | 실기기·LoRA 1차 학습·파이프라인 검증 결과와 남은 시험 |
 | [첫 실행 안내](docs/first-run.md) | 얼굴·눈 위치 미리보기 사용법 |
 | [데이터 조사](docs/datasets.md) | 공개 영상의 용도, 접근 방법과 한계 |
 | [구현 계획](docs/implementation-plan.md) | 단계별 설계, 일정, 모델 학습과 완료 기준 |
